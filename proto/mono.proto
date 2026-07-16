@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package Mono;
-
-enum CertificateImportFlags {
-  None = 0;
-  DisableNativeBackend = 1;
-  DisableAutomaticFallback = 2;
-}

@@ -74,7 +74,7 @@ enum AchievementActionType {
 enum ActivateTargetState {
   ActivateTargetState_UNSPECIFIED = 0;
   Alive = 1;
-  Dead = 2;
+  ActivateTargetState_Dead = 2;
 }
 
 enum ActiveControlType {
@@ -861,18 +861,18 @@ enum ClassType {
 
 enum CombatEventCategory {
   CombatEventCategory_UNSPECIFIED = 0;
-  None = 1;
+  CombatEventCategory_None = 1;
   Rule = 10;
-  Unit = 20;
+  CombatEventCategory_Unit = 20;
   Action = 30;
-  Effect = 40;
-  SkillComp = 50;
+  CombatEventCategory_Effect = 40;
+  CombatEventCategory_SkillComp = 50;
 }
 
 enum CombatEventTargetType {
   CombatEventTargetType_UNSPECIFIED = 0;
-  Unit = 10;
-  Effect = 40;
+  CombatEventTargetType_Unit = 10;
+  CombatEventTargetType_Effect = 40;
 }
 
 enum CommonDayCountType {
@@ -1198,7 +1198,7 @@ enum DungeonProofConditionType {
 }
 
 enum DungeonType {
-  None = 0;
+  DungeonType_None = 0;
   Dummy = 1;
   Story = 10;
   Weekly = 20;
@@ -3071,17 +3071,17 @@ enum Skill {
 }
 
 enum SkillActiveType {
-  None = 0;
-  Attack = 100;
+  SkillActiveType_None = 0;
+  SkillActiveType_Attack = 100;
   Heal = 200;
 }
 
 enum SkillActorType {
   SkillActorType_UNSPECIFIED = 0;
-  Skill = 10;
+  SkillActorType_Skill = 10;
   SkillPassive = 11;
   SkillEffect = 20;
-  SkillComp = 30;
+  SkillActorType_SkillComp = 30;
 }
 
 enum SkillEffectDetailType {
@@ -3291,7 +3291,7 @@ enum SkillTargetType {
 }
 
 enum SkillUsageType {
-  None = 0;
+  SkillUsageType_None = 0;
   HaveDebuffInEnemy = 1000;
   HaveDebuffInEnemies = 1010;
   HaveDebuffInFriend = 1020;
@@ -3349,7 +3349,7 @@ enum StatGrade {
 
 enum StatType {
   StatType_UNSPECIFIED = 0;
-  Attack = 10;
+  StatType_Attack = 10;
   Defence = 20;
   HP = 30;
   Speed = 40;
@@ -3453,7 +3453,7 @@ enum TextValueType {
 }
 
 enum TickEventType {
-  None = 0;
+  TickEventType_None = 0;
   UnitAction = 1;
   CastingAction = 2;
   EffectTick = 3;
@@ -3832,7 +3832,7 @@ enum UnitState {
   Invincible = 4096;
   Taunt = 8192;
   Petrify = 16384;
-  Dead = 32768;
+  UnitState_Dead = 32768;
   RandomAttack = 65536;
   Fronzen = 131072;
   Groggy = 262144;

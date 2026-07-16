@@ -1,7 +1,0 @@
-syntax = "proto3";
-
-package LeTai.Asset.TranslucentImage;
-
-enum BlurAlgorithmType {
-  ScalableBlur = 0;
-}

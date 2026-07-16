@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package System.Security.Authentication.ExtendedProtection;
-
-enum PolicyEnforcement {
-  Never = 0;
-  WhenSupported = 1;
-  Always = 2;
-}

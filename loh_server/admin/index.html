@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOH · Admin Console</title>
+    <style>
+        :root {
+            --bg:        #0b1020;
+            --bg-2:      #0f1730;
+            --panel:     rgba(20, 28, 51, 0.72);
+            --panel-2:   rgba(12, 18, 36, 0.6);
+            --line:      rgba(148, 163, 210, 0.14);
+            --line-2:    rgba(148, 163, 210, 0.28);
+            --txt:       #eef2ff;
+            --muted:     #9aa6c7;
+            --faint:     #667191;
+            --accent:    #7c6cff;
+            --accent-2:  #a78bfa;
+            --grant:     #10b981;
+            --grant-2:   #34d399;
+            --danger:    #f43f5e;
+            --gold:      #fbbf24;
+            --radius:    14px;
+            --mono:      ui-monospace, "SF Mono", "Cascadia Code", "Consolas", monospace;
+            --sans:      -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: var(--sans);
+            color: var(--txt);
+            background:
+                radial-gradient(1000px 600px at 12% -5%, rgba(124,108,255,0.18), transparent 55%),
+                radial-gradient(900px 500px at 92% 8%, rgba(52,211,153,0.10), transparent 50%),
+                var(--bg);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Top bar ─────────────────────────────────────────────── */
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: rgba(9, 13, 28, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+        .brand { display: flex; align-items: center; gap: 0.7rem; }
+        .brand .logo {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: grid; place-items: center; font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 6px 18px -6px rgba(124,108,255,0.8);
+        }
+        .brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.2px; }
+        .brand span { display: block; font-size: 0.72rem; color: var(--faint); font-weight: 500; }
+        .topbar .search {
+            margin-left: auto; position: relative; width: min(340px, 45vw);
+        }
+        .search input {
+            width: 100%; padding: 0.6rem 0.9rem 0.6rem 2.2rem;
+            background: var(--panel-2); border: 1px solid var(--line);
+            border-radius: 10px; color: var(--txt); font-size: 0.9rem; font-family: var(--sans);
+        }
+        .search input:focus { outline: none; border-color: var(--accent); }
+        .search::before {
+            content: "🔍"; position: absolute; left: 0.7rem; top: 50%;
+            transform: translateY(-50%); font-size: 0.85rem; opacity: 0.6;
+        }
+        .pill {
+            font-size: 0.78rem; color: var(--muted); background: var(--panel-2);
+            border: 1px solid var(--line); padding: 0.45rem 0.8rem; border-radius: 999px;
+            white-space: nowrap;
+        }
+        .icon-btn {
+            background: var(--panel-2); border: 1px solid var(--line); color: var(--txt);
+            width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 1rem;
+            transition: border-color .15s, transform .1s;
+        }
+        .icon-btn:hover { border-color: var(--line-2); }
+        .icon-btn:active { transform: scale(0.94); }
+
+        /* ── Layout ──────────────────────────────────────────────── */
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 1.5rem; }
+        .card {
+            background: var(--panel); border: 1px solid var(--line);
+            border-radius: var(--radius); box-shadow: 0 24px 60px -30px rgba(0,0,0,0.7);
+        }
+        .card > .card-head {
+            padding: 1.1rem 1.3rem; border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .card-head h2 { font-size: 0.95rem; font-weight: 650; }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead th {
+            text-align: left; font-size: 0.7rem; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--faint); font-weight: 600;
+            padding: 0.75rem 1.3rem; border-bottom: 1px solid var(--line);
+        }
+        tbody td { padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+        tbody tr { cursor: pointer; transition: background .12s; }
+        tbody tr:hover { background: rgba(124,108,255,0.08); }
+        tbody tr:last-child td { border-bottom: none; }
+        .u-id { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); }
+        .u-name { font-weight: 600; }
+        .u-name .unnamed { color: var(--faint); font-weight: 400; font-style: italic; }
+        .num { font-variant-numeric: tabular-nums; }
+        .badge {
+            display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 600;
+            background: rgba(124,108,255,0.16); color: #c4b5fd;
+        }
+        .empty { text-align: center; color: var(--faint); padding: 2.5rem 1rem; }
+
+        /* ── Drawer ──────────────────────────────────────────────── */
+        .overlay {
+            position: fixed; inset: 0; background: rgba(4,7,16,0.62);
+            backdrop-filter: blur(3px); opacity: 0; pointer-events: none;
+            transition: opacity .25s; z-index: 100;
+        }
+        .overlay.open { opacity: 1; pointer-events: auto; }
+        .drawer {
+            position: fixed; top: 0; right: 0; height: 100%; width: min(520px, 100vw);
+            background: var(--bg-2); border-left: 1px solid var(--line-2);
+            box-shadow: -30px 0 80px -30px rgba(0,0,0,0.8);
+            transform: translateX(100%); transition: transform .28s cubic-bezier(.4,0,.2,1);
+            z-index: 101; display: flex; flex-direction: column;
+        }
+        .overlay.open .drawer { transform: translateX(0); }
+        .drawer-head {
+            padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--line);
+            display: flex; align-items: flex-start; gap: 1rem;
+        }
+        .drawer-head .who { flex: 1; min-width: 0; }
+        .drawer-head .who h3 { font-size: 1.15rem; font-weight: 700; }
+        .drawer-head .meta { margin-top: 0.35rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+        .drawer-body { padding: 1.4rem; overflow-y: auto; flex: 1; }
+        .close-x {
+            background: none; border: none; color: var(--muted); font-size: 1.5rem;
+            cursor: pointer; line-height: 1; padding: 0.1rem 0.3rem; border-radius: 8px;
+        }
+        .close-x:hover { color: var(--txt); background: rgba(255,255,255,0.06); }
+
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1.4rem; }
+        .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.6rem; text-align: center; }
+        .stat .v { font-size: 1rem; font-weight: 750; letter-spacing: -0.3px; }
+        .stat .k { font-size: 0.66rem; color: var(--faint); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+        .stat.gold .v { color: var(--gold); }
+        .stat.gem .v { color: #7dd3fc; }
+        .stat.energy .v { color: var(--grant-2); }
+
+        /* ── Tabs ────────────────────────────────────────────────── */
+        .tabs { display: flex; gap: 0.3rem; padding: 0.3rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 11px; margin-bottom: 1.3rem; }
+        .tabs button {
+            flex: 1; padding: 0.55rem; background: none; border: none; color: var(--muted);
+            font-weight: 600; font-size: 0.85rem; border-radius: 8px; cursor: pointer; font-family: var(--sans);
+            transition: background .15s, color .15s;
+        }
+        .tabs button.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+
+        .panel { display: none; }
+        .panel.active { display: block; animation: fade .2s; }
+        @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+        .field { margin-bottom: 1rem; }
+        .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
+        input[type=text], input[type=number] {
+            width: 100%; padding: 0.65rem 0.85rem; background: var(--panel-2);
+            border: 1px solid var(--line); border-radius: 9px; color: var(--txt);
+            font-size: 0.95rem; font-family: var(--sans);
+        }
+        input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,108,255,0.18); }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+        .hint { font-size: 0.75rem; color: var(--faint); margin-top: 0.35rem; min-height: 1rem; }
+        .hint.ok { color: var(--grant-2); }
+        .hint.bad { color: var(--danger); }
+
+        /* ── Delivery segmented control ──────────────────────────── */
+        .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.4rem; }
+        .seg label {
+            cursor: pointer; border: 1px solid var(--line); border-radius: 10px;
+            padding: 0.6rem 0.7rem; background: var(--panel-2); transition: border-color .15s, background .15s;
+            display: flex; gap: 0.55rem; align-items: center;
+        }
+        .seg input { position: absolute; opacity: 0; pointer-events: none; }
+        .seg label .t { font-weight: 650; font-size: 0.85rem; }
+        .seg label .d { font-size: 0.72rem; color: var(--faint); }
+        .seg label .emo { font-size: 1.1rem; }
+        .seg input:checked + label { border-color: var(--accent); background: rgba(124,108,255,0.12); }
+        .seg input:focus-visible + label { box-shadow: 0 0 0 3px rgba(124,108,255,0.25); }
+        .delivery-note { font-size: 0.76rem; color: var(--muted); margin: 0.2rem 0 1.1rem; line-height: 1.4; }
+
+        .btn {
+            width: 100%; padding: 0.8rem; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 700; font-size: 0.92rem; font-family: var(--sans); color: #fff;
+            background: linear-gradient(135deg, var(--grant), var(--grant-2));
+            transition: transform .1s, filter .15s;
+        }
+        .btn:hover { filter: brightness(1.07); }
+        .btn:active { transform: scale(0.985); }
+        .btn.ghost { background: rgba(255,255,255,0.06); color: var(--txt); border: 1px solid var(--line); }
+        .btn.danger { background: transparent; color: var(--danger); border: 1px solid rgba(244,63,94,0.4); }
+        .btn.danger:hover { background: rgba(244,63,94,0.12); filter: none; }
+
+        /* ── Owned / gifts ───────────────────────────────────────── */
+        .section-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--faint); margin: 1.6rem 0 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-title .n { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.72rem; color: var(--muted); letter-spacing: 0; }
+        .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .tag { font-size: 0.78rem; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.3rem 0.6rem; color: var(--muted); }
+        .tag b { color: var(--txt); font-weight: 600; }
+        .tag .qty { color: var(--gold); font-weight: 700; }
+        .gift-box { background: rgba(124,108,255,0.08); border: 1px solid rgba(124,108,255,0.28); border-radius: 10px; padding: 0.8rem; }
+        .gift-box .tag { background: rgba(11,16,32,0.5); }
+        .muted-line { font-size: 0.8rem; color: var(--faint); }
+
+        /* ── Toast ───────────────────────────────────────────────── */
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translate(-50%, 140%);
+            background: #101830; border: 1px solid var(--line-2); color: var(--txt);
+            padding: 0.85rem 1.2rem; border-radius: 12px; z-index: 200;
+            box-shadow: 0 20px 50px -20px rgba(0,0,0,0.8); font-size: 0.9rem;
+            display: flex; align-items: center; gap: 0.6rem; max-width: 90vw;
+            transition: transform .3s cubic-bezier(.2,.9,.3,1.3);
+        }
+        .toast.show { transform: translate(-50%, 0); }
+        .toast .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--grant-2); flex: none; }
+        .toast.err .dot { background: var(--danger); }
+
+        @media (max-width: 640px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            thead th:nth-child(3), tbody td:nth-child(3),
+            thead th:nth-child(6), tbody td:nth-child(6) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo">⚔️</div>
+            <div><h1>Admin Console</h1><span>Lord of Heroes · private server</span></div>
+        </div>
+        <div class="search"><input id="userSearch" type="text" placeholder="Search a player (name or ID)…" oninput="renderUsers()"></div>
+        <div class="pill" id="userCount">—</div>
+        <button class="icon-btn" title="Refresh" onclick="refreshAll()">⟳</button>
+    </div>
+
+    <div class="wrap">
+        <div class="card">
+            <div class="card-head"><h2>Registered players</h2></div>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr>
+                        <th>ID</th><th>Name</th><th>IDP</th>
+                        <th class="num">Fame</th><th class="num">Gold</th>
+                        <th class="num">Crystals</th><th class="num">Energy</th>
+                    </tr></thead>
+                    <tbody id="userRows">
+                        <tr><td colspan="7" class="empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- datalists -->
+    <datalist id="dlItems"></datalist>
+    <datalist id="dlChars"></datalist>
+
+    <!-- Drawer -->
+    <div class="overlay" id="overlay" onclick="if(event.target===this) closeDrawer()">
+        <aside class="drawer" role="dialog" aria-modal="true">
+            <div class="drawer-head">
+                <div class="who">
+                    <h3 id="dName">—</h3>
+                    <div class="meta">
+                        <span class="u-id" id="dId"></span>
+                        <span class="badge" id="dIdp"></span>
+                    </div>
+                </div>
+                <button class="close-x" onclick="closeDrawer()">×</button>
+            </div>
+            <div class="drawer-body">
+                <div class="stats" id="dStats"></div>
+
+                <div class="tabs">
+                    <button data-tab="res" class="active" onclick="switchTab('res')">Resources</button>
+                    <button data-tab="items" onclick="switchTab('items')">Items</button>
+                    <button data-tab="chars" onclick="switchTab('chars')">Characters</button>
+                </div>
+
+                <!-- Resources -->
+                <div class="panel active" id="pRes">
+                    <form onsubmit="grantResource(event)">
+                        <div class="grid2">
+                            <div class="field"><label>Gold</label><input type="number" id="rGold" value="0"></div>
+                            <div class="field"><label>Energy</label><input type="number" id="rEnergy" value="0"></div>
+                            <div class="field"><label>Free Gems</label><input type="number" id="rFreeGem" value="0"></div>
+                            <div class="field"><label>Cash Gems</label><input type="number" id="rCashGem" value="0"></div>
+                            <div class="field"><label>Fame</label><input type="number" id="rFame" value="0"></div>
+                            <div class="field"><label>Linkstones</label><input type="number" id="rStone" value="0"></div>
+                        </div>
+                        <div id="segRes"></div>
+                        <button class="btn" type="submit">Grant resources</button>
+                    </form>
+                </div>
+
+                <!-- Items -->
+                <div class="panel" id="pItems">
+                    <form onsubmit="grantItem(event)">
+                        <div class="field">
+                            <label>Item (name or UID)</label>
+                            <input type="text" id="itemInput" list="dlItems" placeholder="e.g. Elixir…" oninput="resolve('item')" autocomplete="off">
+                            <div class="hint" id="itemHint"></div>
+                        </div>
+                        <div class="field"><label>Quantity</label><input type="number" id="itemQty" value="1" min="1"></div>
+                        <div id="segItem"></div>
+                        <button class="btn" type="submit">Give item</button>
+                    </form>
+                </div>
+
+                <!-- Characters -->
+                <div class="panel" id="pChars">
+                    <form onsubmit="grantCharacter(event)">
+                        <div class="field">
+                            <label>Character (name or UID)</label>
+                            <input type="text" id="charInput" list="dlChars" placeholder="e.g. Fram…" oninput="resolve('char')" autocomplete="off">
+                            <div class="hint" id="charHint"></div>
+                        </div>
+                        <div id="segChar"></div>
+                        <button class="btn" type="submit">Give character</button>
+                    </form>
+                </div>
+
+                <!-- Owned + pending -->
+                <div id="ownedWrap"></div>
+
+                <div class="section-title">Danger zone</div>
+                <button class="btn danger" onclick="deleteUser()">Permanently delete this player</button>
+            </div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+    <script>
+        let USERS = [];
+        let ITEMS = [];
+        let CHARS = [];
+        let current = null;             // selected user
+        let delivery = { res: 'mailbox', item: 'mailbox', char: 'mailbox' };
+
+        // friendly labels for resource / currency gifts shown in the mailbox
+        const GDT_LABEL = {
+            GDT_Gold: 'Gold', GDT_CashGem: 'Cash Gems', GDT_FreeGem: 'Free Gems',
+            GDT_Gem: 'Linkstones', GDT_SummonStone: 'Linkstones', GDT_Fame: 'Fame',
+            GDT_Cube: 'Cube', GDT_Energy: 'Energy', GDT_SummonMileage: 'Mileage',
+            GDT_Character: 'Character',
+        };
+
+        const fmt = n => (Number(n) || 0).toLocaleString('en-US');
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+        // ── loading ──────────────────────────────────────────────
+        async function loadCatalogs() {
+            try {
+                const [ri, rc] = await Promise.all([fetch('/api/master/items'), fetch('/api/master/characters')]);
+                ITEMS = (await ri.json()).items || [];
+                CHARS = (await rc.json()).characters || [];
+                fillDatalist('dlItems', ITEMS);
+                fillDatalist('dlChars', CHARS);
+            } catch (e) { console.error('catalogs', e); }
+        }
+        function fillDatalist(id, arr) {
+            const dl = document.getElementById(id);
+            dl.innerHTML = '';
+            const frag = document.createDocumentFragment();
+            arr.forEach(x => { const o = document.createElement('option'); o.value = x.name; frag.appendChild(o); });
+            dl.appendChild(frag);
+        }
+
+        async function loadUsers() {
+            try {
+                const r = await fetch('/api/users');
+                USERS = (await r.json()).users || [];
+                renderUsers();
+            } catch (e) {
+                document.getElementById('userRows').innerHTML =
+                    `<tr><td colspan="7" class="empty" style="color:var(--danger)">Failed to load players</td></tr>`;
+            }
+        }
+
+        function renderUsers() {
+            const q = (document.getElementById('userSearch').value || '').toLowerCase().trim();
+            const rows = USERS.filter(u =>
+                !q || (u.name || '').toLowerCase().includes(q) || String(u.user_id).includes(q));
+            document.getElementById('userCount').textContent =
+                `${rows.length} / ${USERS.length} player${USERS.length > 1 ? 's' : ''}`;
+            const tb = document.getElementById('userRows');
+            if (!rows.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No players</td></tr>`; return; }
+            tb.innerHTML = rows.map(u => {
+                const gems = (u.cash_gem || 0) + (u.free_gem || 0);
+                const name = u.name ? `<span class="u-name">${esc(u.name)}</span>` : `<span class="u-name"><span class="unnamed">Unnamed</span></span>`;
+                return `<tr onclick='openDrawer(${JSON.stringify(String(u.user_id))})'>
+                    <td class="u-id">${esc(u.user_id)}</td>
+                    <td>${name}</td>
+                    <td><span class="badge">${esc(u.idp_code)}</span></td>
+                    <td class="num">${fmt(u.fame)}</td>
+                    <td class="num">${fmt(u.gold)}</td>
+                    <td class="num">${fmt(gems)}</td>
+                    <td class="num">${fmt(u.energy)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ── drawer ───────────────────────────────────────────────
+        function openDrawer(userId) {
+            current = USERS.find(u => String(u.user_id) === String(userId));
+            if (!current) return;
+            document.getElementById('dName').textContent = current.name || 'Unnamed';
+            document.getElementById('dId').textContent = '#' + current.user_id;
+            document.getElementById('dIdp').textContent = current.idp_code;
+            renderStats();
+            renderSeg();
+            ['itemInput','charInput'].forEach(id => document.getElementById(id).value = '');
+            ['itemHint','charHint'].forEach(id => { const h = document.getElementById(id); h.textContent=''; h.className='hint'; });
+            document.getElementById('itemQty').value = 1;
+            document.querySelectorAll('#pRes input[type=number]').forEach(i => i.value = 0);
+            document.getElementById('ownedWrap').innerHTML = '<div class="section-title">Inventory</div><div class="muted-line">Loading…</div>';
+            switchTab('res');
+            document.getElementById('overlay').classList.add('open');
+            loadDetail();
+        }
+        function closeDrawer() { document.getElementById('overlay').classList.remove('open'); current = null; }
+
+        function renderStats() {
+            const u = current;
+            const cells = [
+                ['gold', 'Gold', u.gold], ['gem', 'Gems', (u.free_gem||0)+(u.cash_gem||0)],
+                ['energy', 'Energy', u.energy], ['', 'Fame', u.fame],
+                ['', 'Cube', u.cube], ['', 'Linkstones', u.summon_stone],
+            ];
+            document.getElementById('dStats').innerHTML = cells.map(([cls,k,v]) =>
+                `<div class="stat ${cls}"><div class="v num">${fmt(v)}</div><div class="k">${k}</div></div>`).join('');
+        }
+
+        function renderSeg() {
+            document.getElementById('segRes').innerHTML = segHTML('res');
+            document.getElementById('segItem').innerHTML = segHTML('item');
+            document.getElementById('segChar').innerHTML = segHTML('char');
+        }
+        function segHTML(scope) {
+            const m = delivery[scope];
+            return `
+              <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:.4rem">Delivery</label>
+              <div class="seg">
+                <input type="radio" id="${scope}_mb" name="${scope}_d" ${m==='mailbox'?'checked':''} onchange="delivery['${scope}']='mailbox';renderNote('${scope}')">
+                <label for="${scope}_mb"><span class="emo">📬</span><span><span class="t">Mailbox</span><span class="d">recommended · instant</span></span></label>
+                <input type="radio" id="${scope}_dr" name="${scope}_d" ${m==='direct'?'checked':''} onchange="delivery['${scope}']='direct';renderNote('${scope}')">
+                <label for="${scope}_dr"><span class="emo">💾</span><span><span class="t">Direct</span><span class="d">on next login</span></span></label>
+              </div>
+              <div class="delivery-note" id="${scope}_note">${noteText(scope, m)}</div>`;
+        }
+        function noteText(scope, m) {
+            if (m === 'mailbox') {
+                const extra = scope === 'res'
+                    ? " Positive amounts only — use Direct to subtract." : "";
+                return "Sent to the player's mailbox: shows up <b>instantly in-game</b>, claimed from the mail. No relogin needed." + extra;
+            }
+            return "Written straight to the database. The game only reloads the roster/inventory at login, so it's <b>only visible after the next relogin</b>.";
+        }
+        function renderNote(scope) { document.getElementById(scope + '_note').innerHTML = noteText(scope, delivery[scope]); }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            document.getElementById('pRes').classList.toggle('active', tab === 'res');
+            document.getElementById('pItems').classList.toggle('active', tab === 'items');
+            document.getElementById('pChars').classList.toggle('active', tab === 'chars');
+        }
+
+        // ── name → uid resolution ────────────────────────────────
+        function resolveUid(scope) {
+            const val = document.getElementById(scope === 'item' ? 'itemInput' : 'charInput').value.trim();
+            const list = scope === 'item' ? ITEMS : CHARS;
+            if (!val) return { uid: 0, label: '' };
+            const hit = list.find(x => x.name === val);
+            if (hit) return { uid: hit.uid, label: hit.name };
+            const n = parseInt(val, 10);
+            if (Number.isFinite(n) && n > 0) {
+                const byUid = list.find(x => x.uid === n);
+                return { uid: n, label: byUid ? byUid.name : ('UID ' + n) };
+            }
+            return { uid: 0, label: '' };
+        }
+        function resolve(scope) {
+            const { uid, label } = resolveUid(scope);
+            const h = document.getElementById(scope === 'item' ? 'itemHint' : 'charHint');
+            if (uid) { h.textContent = `✓ ${label} · UID ${uid}`; h.className = 'hint ok'; }
+            else if (document.getElementById(scope === 'item' ? 'itemInput' : 'charInput').value.trim()) {
+                h.textContent = 'Not found — pick from the list or enter a valid UID'; h.className = 'hint bad';
+            } else { h.textContent = ''; h.className = 'hint'; }
+        }
+
+        // ── detail (owned + pending) ─────────────────────────────
+        async function loadDetail() {
+            const uid = current && current.user_id;
+            try {
+                const r = await fetch(`/api/users/${uid}/detail`);
+                if (!r.ok) throw 0;
+                const d = await r.json();
+                if (!current || current.user_id !== uid) return;
+                renderOwned(d);
+            } catch (e) {
+                document.getElementById('ownedWrap').innerHTML =
+                    '<div class="section-title">Inventory</div><div class="muted-line">Unavailable.</div>';
+            }
+        }
+        function renderOwned(d) {
+            const chars = d.characters || [], items = d.items || [], gifts = d.gifts || [];
+            let html = '';
+            if (gifts.length) {
+                html += `<div class="section-title">📬 Pending in mailbox <span class="n">${gifts.length}</span></div>`;
+                html += `<div class="gift-box"><div class="tags">` + gifts.map(g => {
+                    const nm = g.name || GDT_LABEL[g.gdt_name] || g.gdt_name || ('UID ' + g.uid);
+                    const q = g.amount > 1 ? ` <span class="qty">×${fmt(g.amount)}</span>` : '';
+                    return `<span class="tag"><b>${esc(nm)}</b>${q}</span>`;
+                }).join('') + `</div><div class="muted-line" style="margin-top:.6rem">To claim from the in-game mail.</div></div>`;
+            }
+            html += `<div class="section-title">Characters <span class="n">${chars.length}</span></div>`;
+            html += chars.length
+                ? `<div class="tags">` + chars.map(c => `<span class="tag"><b>${esc(c.name)}</b> <span style="color:var(--faint)">${c.grade}★ Lv.${c.lev}</span></span>`).join('') + `</div>`
+                : `<div class="muted-line">None.</div>`;
+            html += `<div class="section-title">Items <span class="n">${items.length}</span></div>`;
+            html += items.length
+                ? `<div class="tags">` + items.map(i => `<span class="tag"><b>${esc(i.name)}</b> <span class="qty">×${fmt(i.count)}</span></span>`).join('') + `</div>`
+                : `<div class="muted-line">None.</div>`;
+            document.getElementById('ownedWrap').innerHTML = html;
+        }
+
+        // ── grants ───────────────────────────────────────────────
+        async function post(url, payload) {
+            const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            let data = {}; try { data = await r.json(); } catch (e) {}
+            if (!r.ok) throw new Error(data && data.error || ('HTTP ' + r.status));
+            return data;
+        }
+
+        async function grantResource(e) {
+            e.preventDefault(); if (!current) return;
+            const payload = {
+                mode: delivery.res,
+                gold: +document.getElementById('rGold').value || 0,
+                energy: +document.getElementById('rEnergy').value || 0,
+                free_gem: +document.getElementById('rFreeGem').value || 0,
+                cash_gem: +document.getElementById('rCashGem').value || 0,
+                fame: +document.getElementById('rFame').value || 0,
+                summon_stone: +document.getElementById('rStone').value || 0,
+            };
+            if (!['gold','energy','free_gem','cash_gem','fame','summon_stone'].some(k => payload[k]))
+                return toast('Nothing to grant', true);
+            try {
+                const res = await post(`/api/users/${current.user_id}/grant_resource`, payload);
+                document.querySelectorAll('#pRes input[type=number]').forEach(i => i.value = 0);
+                if (res.delivery === 'mailbox') {
+                    toast(`📬 Resources sent to mailbox (${res.gifts} gift${res.gifts > 1 ? 's' : ''})`);
+                    loadDetail();
+                } else {
+                    Object.assign(current, {
+                        gold: (current.gold||0)+payload.gold, energy: (current.energy||0)+payload.energy,
+                        free_gem: (current.free_gem||0)+payload.free_gem, cash_gem: (current.cash_gem||0)+payload.cash_gem,
+                        fame: (current.fame||0)+payload.fame, summon_stone: (current.summon_stone||0)+payload.summon_stone,
+                    });
+                    renderStats(); renderUsers();
+                    toast('💾 Resources credited (visible after relogin)');
+                }
+            } catch (err) { toast(err.message, true); }
+        }
+
+        async function grantItem(e) {
+            e.preventDefault(); if (!current) return;
+            const { uid, label } = resolveUid('item');
+            const qty = parseInt(document.getElementById('itemQty').value, 10) || 0;
+            if (!uid) return toast('Item not found', true);
+            if (qty <= 0) return toast('Invalid quantity', true);
+            try {
+                const res = await post(`/api/users/${current.user_id}/grant_item`, { item_uid: uid, delta: qty, mode: delivery.item });
+                toast(deliveryMsg(res.delivery, `${label} ×${qty}`));
+                document.getElementById('itemInput').value = ''; document.getElementById('itemQty').value = 1; resolve('item');
+                loadDetail();
+            } catch (err) { toast(err.message, true); }
+        }
+
+        async function grantCharacter(e) {
+            e.preventDefault(); if (!current) return;
+            const { uid, label } = resolveUid('char');
+            if (!uid) return toast('Character not found', true);
+            try {
+                const res = await post(`/api/users/${current.user_id}/grant_character`, { character_uid: uid, mode: delivery.char });
+                toast(deliveryMsg(res.delivery, label, res.note));
+                document.getElementById('charInput').value = ''; resolve('char');
+                loadDetail();
+            } catch (err) { toast(err.message, true); }
+        }
+        function deliveryMsg(mode, what, note) {
+            if (note === 'already owned') return `${what}: already owned`;
+            return mode === 'mailbox'
+                ? `📬 ${what} sent to mailbox`
+                : `💾 ${what} added (visible after relogin)`;
+        }
+
+        async function deleteUser() {
+            if (!current) return;
+            if (!confirm(`Permanently delete ${current.name || current.user_id}? This cannot be undone.`)) return;
+            try {
+                const r = await fetch(`/api/users/${current.user_id}`, { method: 'DELETE' });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                toast('Player deleted'); closeDrawer(); loadUsers();
+            } catch (err) { toast(err.message, true); }
+        }
+
+        function refreshAll() { loadUsers(); if (current) loadDetail(); toast('Refreshed'); }
+
+        let toastT;
+        function toast(msg, err) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerHTML = esc(msg);
+            t.classList.toggle('err', !!err); t.classList.add('show');
+            clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200);
+        }
+
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+        // init
+        loadCatalogs();
+        loadUsers();
+    </script>
+</body>
+</html>

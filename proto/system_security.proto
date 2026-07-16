@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package System.Security;
-
-enum SecurityElementType {
-  Regular = 0;
-  Format = 1;
-  Comment = 2;
-}
