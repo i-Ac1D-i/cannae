@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package Cannae.FullScene;
-
-enum FullSceneSummonType {
-  PickupHero = 0;
-  Hero = 1;
-  Weapon = 2;
-}

@@ -1,8 +1,0 @@
-syntax = "proto3";
-
-package Best.HTTP.Shared.Databases.Indexing;
-
-enum Side {
-  Left = 0;
-  Right = 1;
-}

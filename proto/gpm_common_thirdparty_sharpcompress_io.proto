@@ -1,8 +1,0 @@
-syntax = "proto3";
-
-package Gpm.Common.ThirdParty.SharpCompress.IO;
-
-enum StreamingMode {
-  Streaming = 0;
-  Seekable = 1;
-}

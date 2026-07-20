@@ -1,0 +1,39 @@
+# loh_config.default.toml
+#
+# Tracked template. Copy to loh_config.toml (local, untracked) and replace every
+# PLACEHOLDER with a value local to your machine. Values not marked PLACEHOLDER
+# are sane defaults; override them in loh_config.toml only if you need to. The
+# loader deep-merges the local file on top, so any key absent from the override
+# inherits the value here. Any remaining PLACEHOLDER after the merge aborts
+# startup with the offending key path.
+
+[paths]
+# Where request/trace logs are written.
+logs_dir = "PLACEHOLDER"
+
+# CDN root. `assets/` and `meta/` are served under /cdn/*; the manifest file
+# (named below) is served via /v1/api/cdn/manifest.
+cdn_dir           = "PLACEHOLDER"
+cdn_manifest_file = "new_manifest.json"
+
+# Read-only master tables (stage / monster / reward / character definitions).
+# Same schema the client downloads via /cdn/* at cold launch; gameplay handlers
+# read this SQLite snapshot directly. The server will not start without it.
+master_db = "PLACEHOLDER"
+
+[server]
+http_port = 3000
+
+# Address advertised to the client in mock responses (launching/conninfo
+# accessInfo.serverAddress, gamebaseUrl, userLoginRsp.serverConfig, ...).
+# MUST be reachable from the device under test — the PC's LAN IP for a real
+# phone / Mumu / BlueStacks, or 10.0.2.2 for the stock Android emulator.
+[advertised]
+host = "PLACEHOLDER"   # e.g. "192.168.1.10"
+
+[dev]
+# When a guest login arrives with a UUID no row matches, adopt the DB's
+# most-recently-logged-in guest row instead of creating a new one. Convenience
+# for the local dev cycle (sign-key change / data wipe / APK repack). Leave
+# false for any environment where multiple devices may hit the same server.
+reuse_latest_guest_on_uuid_mismatch = false

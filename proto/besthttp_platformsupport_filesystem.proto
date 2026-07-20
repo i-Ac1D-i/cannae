@@ -1,9 +1,0 @@
-syntax = "proto3";
-
-package BestHTTP.PlatformSupport.FileSystem;
-
-enum FileStreamModes {
-  Create = 0;
-  Open = 1;
-  Append = 2;
-}
